@@ -1,1 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Now Playing</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #f9fafb;
+      background: #111827;
+      font-family: system-ui, sans-serif;
+    }
+    main { width: min(100%, 420px); text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 2rem; }
+    p { margin: 0 0 24px; color: #9ca3af; }
+    audio { width: 100%; }
+    button {
+      margin-top: 16px;
+      padding: 10px 18px;
+      border: 0;
+      border-radius: 999px;
+      color: #111827;
+      background: #a7f3d0;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #status { min-height: 1.5em; margin-top: 16px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Now Playing</h1>
+    <p>Your audio will repeat automatically.</p>
+    <audio id="player" controls autoplay loop preload="auto">
+      <source src="audio.m4a" type="audio/mp4">
+      Your browser does not support audio playback.
+    </audio>
+    <button id="play" type="button" hidden>Play audio</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    const player = document.querySelector('#player');
+    const playButton = document.querySelector('#play');
+    const status = document.querySelector('#status');
 
+    player.play().catch(() => {
+      playButton.hidden = false;
+      status.textContent = 'Your browser needs a tap before it can play audio.';
+    });
+
+    playButton.addEventListener('click', () => {
+      player.play().then(() => {
+        playButton.hidden = true;
+        status.textContent = '';
+      }).catch(() => {
+        status.textContent = 'Audio could not be played. Check that audio.m4a is available.';
+      });
+    });
+
+    player.addEventListener('error', () => {
+      status.textContent = 'Could not load audio.m4a. Make sure it is in the site root.';
+    });
+  </script>
+</body>
+</html>
